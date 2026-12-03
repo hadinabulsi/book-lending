@@ -25,7 +25,13 @@ class Notifications {
     iOS: DarwinNotificationDetails(),
   );
 
-  Future<void> init() async {
+  Future<void>? _init;
+
+  /// Starts initialization once. Every notification method awaits this, so a
+  /// call made before startup finishes still waits instead of being dropped.
+  Future<void> init() => _init ??= _initNow();
+
+  Future<void> _initNow() async {
     if (kIsWeb) return;
     try {
       tzdata.initializeTimeZones();
@@ -49,6 +55,7 @@ class Notifications {
 
   /// Confirms to the reader, on their own phone, that their order was placed.
   Future<void> newOrder(Order o, bool ar) async {
+    await init();
     if (!_ready) return;
     try {
       await _plugin.show(
@@ -67,6 +74,7 @@ class Notifications {
   /// Schedule a reminder the day before each book's return date (09:00),
   /// and one on the return day. Called when the order is marked "sent".
   Future<bool> scheduleReturnReminders(Order o, bool ar) async {
+    await init();
     if (!_ready) return false;
     try {
       for (var k = 0; k < o.items.length; k++) {
@@ -114,6 +122,7 @@ class Notifications {
   }
 
   Future<void> cancelReturnReminders(Order o) async {
+    await init();
     if (!_ready) return;
     try {
       for (var k = 0; k < o.items.length; k++) {
@@ -127,6 +136,7 @@ class Notifications {
 
   /// Drops every pending notification, e.g. when logging out on a shared device.
   Future<void> cancelAll() async {
+    await init();
     if (!_ready) return;
     try {
       await _plugin.cancelAll();
