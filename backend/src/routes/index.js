@@ -25,9 +25,8 @@ export function registerRoutes(app, svc, { db, authLimit }) {
   app.post('/auth/login', { ...limited, schema: { body: S.loginBody } }, async (req) =>
     token(svc.auth.login(req.body)),
   );
-  app.get('/auth/me', auth, async (req) => ({ user: svc.auth.me(req.user.id) }));
-
   const me = (req) => svc.auth.me(req.user.id);
+  app.get('/auth/me', auth, async (req) => ({ user: me(req) }));
 
   // --- books
   app.get('/books', { ...auth, schema: { querystring: S.listBooksQuery } }, async (req) => ({

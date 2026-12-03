@@ -65,14 +65,7 @@ export function mapDoc(d) {
  * - Rate limit: simple spacing so we stay under 1 request/second... we identify
  *   ourselves with a User-Agent, which allows 3/s, so we keep >= 400ms between calls.
  */
-export function openLibraryService({
-  cache,
-  userAgent,
-  ttlMs,
-  fetchImpl = fetch,
-  minGapMs = 400,
-  timeoutMs = 25000,
-}) {
+export function openLibraryService({ cache, userAgent, ttlMs, fetchImpl = fetch, minGapMs = 400 }) {
   let last = 0;
   const gap = async () => {
     const wait = last + minGapMs - Date.now();
@@ -92,7 +85,7 @@ export function openLibraryService({
         await gap();
         const res = await fetchImpl(`${BASE}${externalId}.json`, {
           headers: { 'User-Agent': userAgent, Accept: 'application/json' },
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: AbortSignal.timeout(25000),
         });
         if (!res.ok) throw new Error(`Open Library HTTP ${res.status}`);
         const json = await res.json();
@@ -114,7 +107,7 @@ export function openLibraryService({
         const url = `${BASE}/search.json?q=${encodeURIComponent(q.trim())}&limit=${limit}&fields=${FIELDS}`;
         const res = await fetchImpl(url, {
           headers: { 'User-Agent': userAgent, Accept: 'application/json' },
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: AbortSignal.timeout(25000),
         });
         if (!res.ok) throw new Error(`Open Library HTTP ${res.status}`);
         const json = await res.json();

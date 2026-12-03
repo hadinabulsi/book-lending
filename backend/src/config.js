@@ -42,7 +42,7 @@ export function loadConfig(e = process.env) {
     // Empty list = any origin (development only; production requires a list).
     corsOrigins,
     trustProxy: e.TRUST_PROXY === '1' || e.TRUST_PROXY === 'true',
-    // Owner sign-up is locked once an owner exists; this code lets someone create another owner.
+    // Every owner sign-up needs this code; readers sign up freely (see services/auth.js).
     ownerInviteCode: e.OWNER_INVITE_CODE || '',
     seedDemo: !prod && e.SEED_DEMO !== 'false',
     authRateMax: int(e, 'AUTH_RATE_MAX', 10), // login/register attempts per window per IP

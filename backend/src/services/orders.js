@@ -35,8 +35,10 @@ export function ordersService({ db, orders, books, users, notifications }) {
     },
     place(user, { address, payment, items }) {
       if (user.role !== 'borrower') throw forbidden('Only borrowers can place orders');
-      const today = new Date().toISOString().slice(0, 10);
-      const latest = new Date(Date.now() + MAX_LOAN_DAYS * 86400000).toISOString().slice(0, 10);
+      // Same local calendar day as the return reminders in notifications.js, not UTC midnight.
+      const now = new Date();
+      const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const latest = new Date(now.getTime() + MAX_LOAN_DAYS * 86400000).toISOString().slice(0, 10);
       const seen = new Set();
       for (const it of items) {
         if (seen.has(it.bookId)) throw badRequest('Duplicate book in order');
