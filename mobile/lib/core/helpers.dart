@@ -105,10 +105,11 @@ Widget loadingState([String? label]) => Center(
 
 final cart = <OrderItem>[];
 
-/// Local midnight of the server's (UTC) calendar day, [days] from today.
+/// Local midnight of the server's local calendar day, [days] from today.
+/// Matches how the backend derives its 120-day loan window (orders.js).
 DateTime serverDay(int days) {
-  final u = DateTime.now().toUtc();
-  return DateTime(u.year, u.month, u.day + days);
+  final d = DateTime.now();
+  return DateTime(d.year, d.month, d.day + days);
 }
 
 String statusName(OrderStatus s) => switch (s) {
