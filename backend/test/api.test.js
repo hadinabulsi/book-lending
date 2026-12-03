@@ -390,8 +390,8 @@ test('order: return date must be in the future and within 120 days; weak passwor
   const now = new Date();
   const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const day = (offset) => new Date(Date.parse(localToday) + offset * 86400000).toISOString().slice(0, 10);
-  // today, yesterday and well past the 120-day window are all rejected
-  for (const d of [day(-1), day(0), day(500)]) {
+  // yesterday, today, and anything past the 120th local day are all rejected
+  for (const d of [day(-1), day(0), day(121), day(500)]) {
     const r = await app.inject({
       method: 'POST',
       url: '/orders',
@@ -400,14 +400,16 @@ test('order: return date must be in the future and within 120 days; weak passwor
     });
     assert.equal(r.statusCode, 400, d);
   }
-  // the first valid calendar day (local tomorrow) is accepted
-  const ok = await app.inject({
-    method: 'POST',
-    url: '/orders',
-    headers: b,
-    payload: { address: 'addr', payment: 'cash', items: [{ bookId: 2, returnDate: day(1) }] },
-  });
-  assert.equal(ok.statusCode, 201);
+  // the first and last valid calendar days (local tomorrow through local day 120) are accepted
+  for (const d of [day(1), day(120)]) {
+    const ok = await app.inject({
+      method: 'POST',
+      url: '/orders',
+      headers: b,
+      payload: { address: 'addr', payment: 'cash', items: [{ bookId: 2, returnDate: d }] },
+    });
+    assert.equal(ok.statusCode, 201, d);
+  }
   const weak = await app.inject({
     method: 'POST',
     url: '/auth/register',
