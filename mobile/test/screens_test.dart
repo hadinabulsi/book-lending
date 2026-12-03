@@ -22,6 +22,8 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures.dart';
+
 /// What the fake server answers. Tests change these before pumping a screen.
 class Fake {
   bool owner = false;
@@ -50,36 +52,23 @@ http.Response _j(Object o, [int code = 200]) => http.Response(
   headers: {'content-type': 'application/json; charset=utf-8'},
 );
 
-Map<String, dynamic> book(int id, String title, {int qty = 3}) => {
+/// A user JSON as the API returns it in `GET /users`.
+Map<String, dynamic> user(
+  int id,
+  String name,
+  String phone,
+  String role, {
+  bool active = true,
+  int orderCount = 0,
+  int openLoans = 0,
+}) => {
   'id': id,
-  'title': title,
-  'category': 'Fiction',
-  'author': 'Some Author',
-  'quantity': qty,
-  'price': 12000,
-  'description': 'A short description.',
-  'coverUrl': null,
-};
-
-Map<String, dynamic> order(int id, String status, {String title = 'Dune'}) => {
-  'id': id,
-  'userId': 2,
-  'userName': 'هادي',
-  'address': 'حلب - الجميلية',
-  'payment': 'cash',
-  'status': status,
-  'paid': false,
-  'createdAt': '2026-11-01 10:00:00',
-  'items': [
-    {
-      'bookId': 1,
-      'title': title,
-      'category': 'Fiction',
-      'author': 'Frank Herbert',
-      'coverUrl': null,
-      'returnDate': '2026-12-20',
-    },
-  ],
+  'name': name,
+  'phone': phone,
+  'role': role,
+  'active': active,
+  'orderCount': orderCount,
+  'openLoans': openLoans,
 };
 
 /// Fake server + mocked local storage + a signed-in [store]. Shared by [show]
@@ -441,24 +430,16 @@ void main() {
       final f = Fake()
         ..owner = true
         ..users = [
-          {
-            'id': 1,
-            'name': 'صاحب المكتبة',
-            'phone': '0999000000',
-            'role': 'owner',
-            'active': true,
-            'orderCount': 0,
-            'openLoans': 0,
-          },
-          {
-            'id': 2,
-            'name': 'Omar Haddad',
-            'phone': '0966555111',
-            'role': 'borrower',
-            'active': false,
-            'orderCount': 3,
-            'openLoans': 1,
-          },
+          user(1, 'صاحب المكتبة', '0999000000', 'owner'),
+          user(
+            2,
+            'Omar Haddad',
+            '0966555111',
+            'borrower',
+            active: false,
+            orderCount: 3,
+            openLoans: 1,
+          ),
         ];
       await show(t, f, const ManagePage());
       expect(find.text('Omar Haddad'), findsOneWidget);
@@ -470,24 +451,15 @@ void main() {
         ..owner = true
         ..conflictUsers = true
         ..users = [
-          {
-            'id': 1,
-            'name': 'صاحب المكتبة',
-            'phone': '0999000000',
-            'role': 'owner',
-            'active': true,
-            'orderCount': 0,
-            'openLoans': 0,
-          },
-          {
-            'id': 2,
-            'name': 'Omar Haddad',
-            'phone': '0966555111',
-            'role': 'borrower',
-            'active': true,
-            'orderCount': 3,
-            'openLoans': 1,
-          },
+          user(1, 'صاحب المكتبة', '0999000000', 'owner'),
+          user(
+            2,
+            'Omar Haddad',
+            '0966555111',
+            'borrower',
+            orderCount: 3,
+            openLoans: 1,
+          ),
         ];
       await show(t, f, const ManagePage());
       final menu = find.descendant(
@@ -540,7 +512,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Dune'), findsOneWidget);
 
-      // The 30-second poll fetches the new catalogue.
+      // 30s must track HomePage's poll interval; it fetches the new catalogue.
       f.books = [book(2, 'Emma')];
       await t.pump(const Duration(seconds: 30));
       await t.pumpAndSettle();

@@ -10,6 +10,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures.dart';
+
 http.Response _json(Object o, [int code = 200]) => http.Response(
   jsonEncode(o),
   code,
@@ -18,27 +20,23 @@ http.Response _json(Object o, [int code = 200]) => http.Response(
 
 /// A server-shaped order JSON built from the POST body, so `Order.fromJson`
 /// accepts it and the order list can echo it back.
-Map<String, dynamic> _orderJson(int id, Map<String, dynamic> body) => {
-  'id': id,
-  'userId': 2,
-  'userName': 'هادي',
-  'address': body['address'],
-  'payment': body['payment'],
-  'status': 'preparing',
-  'paid': false,
-  'createdAt': '2026-12-01 10:00:00',
-  'items': [
+Map<String, dynamic> _orderJson(int id, Map<String, dynamic> body) => order(
+  id,
+  'preparing',
+  address: body['address'],
+  payment: body['payment'],
+  createdAt: '2026-12-01 10:00:00',
+  items: [
     for (final i in (body['items'] as List))
-      {
-        'bookId': i['bookId'],
-        'title': 'الأيام',
-        'category': 'أدب',
-        'author': 'طه حسين',
-        'coverUrl': null,
-        'returnDate': i['returnDate'],
-      },
+      orderItem(
+        i['bookId'],
+        title: 'الأيام',
+        category: 'أدب',
+        author: 'طه حسين',
+        returnDate: i['returnDate'],
+      ),
   ],
-};
+);
 
 MockClient fakeServer(
   List<String> log, {
@@ -84,16 +82,14 @@ MockClient fakeServer(
       case 'GET /books':
         return _json({
           'books': [
-            {
-              'id': 1,
-              'title': 'الأيام',
-              'category': 'أدب',
-              'author': 'طه حسين',
-              'quantity': 3,
-              'price': 9000,
-              'description': '',
-              'coverUrl': null,
-            },
+            book(
+              1,
+              'الأيام',
+              category: 'أدب',
+              author: 'طه حسين',
+              price: 9000,
+              description: '',
+            ),
           ],
         });
       case 'GET /categories':
@@ -214,16 +210,14 @@ void main() {
             }
             return _json({
               'books': [
-                {
-                  'id': 1,
-                  'title': 'الأيام',
-                  'category': 'أدب',
-                  'author': 'طه حسين',
-                  'quantity': 3,
-                  'price': 9000,
-                  'description': '',
-                  'coverUrl': null,
-                },
+                book(
+                  1,
+                  'الأيام',
+                  category: 'أدب',
+                  author: 'طه حسين',
+                  price: 9000,
+                  description: '',
+                ),
               ],
             });
           case 'GET /auth/me':
@@ -331,16 +325,14 @@ void main() {
         case 'GET /books':
           return _json({
             'books': [
-              {
-                'id': 1,
-                'title': 'الأيام',
-                'category': 'أدب',
-                'author': 'طه حسين',
-                'quantity': 3,
-                'price': 9000,
-                'description': '',
-                'coverUrl': null,
-              },
+              book(
+                1,
+                'الأيام',
+                category: 'أدب',
+                author: 'طه حسين',
+                price: 9000,
+                description: '',
+              ),
             ],
           });
         case 'GET /auth/me':
