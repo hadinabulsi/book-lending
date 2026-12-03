@@ -23,44 +23,6 @@ class _CartPageState extends State<CartPage> {
     super.dispose();
   }
 
-  Widget _payOption(String v, IconData icon, String label) {
-    final sel = pay == v;
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => setState(() => pay = v),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-          decoration: BoxDecoration(
-            color: sel
-                ? AppColors.brown.withValues(alpha: .08)
-                : AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: sel ? AppColors.brown : AppColors.line,
-              width: sel ? 1.6 : 1,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: sel ? AppColors.brown : AppColors.muted),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: sel ? AppColors.brown : AppColors.ink,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
@@ -183,20 +145,23 @@ class _CartPageState extends State<CartPage> {
                   Icons.payments_outlined,
                   t('معلومات الدفع', 'Payment info'),
                 ),
-                Row(
-                  children: [
-                    _payOption(
-                      'cash',
-                      Icons.payments_outlined,
-                      t('نقداً عند الاستلام', 'Cash on delivery'),
+                SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  expandedInsets: EdgeInsets.zero,
+                  segments: [
+                    ButtonSegment(
+                      value: 'cash',
+                      icon: const Icon(Icons.payments_outlined),
+                      label: Text(t('نقداً عند الاستلام', 'Cash on delivery')),
                     ),
-                    const SizedBox(width: 10),
-                    _payOption(
-                      'transfer',
-                      Icons.swap_horiz,
-                      t('حوالة', 'Money transfer'),
+                    ButtonSegment(
+                      value: 'transfer',
+                      icon: const Icon(Icons.swap_horiz),
+                      label: Text(t('حوالة', 'Money transfer')),
                     ),
                   ],
+                  selected: {pay},
+                  onSelectionChanged: (s) => setState(() => pay = s.first),
                 ),
                 const SizedBox(height: 22),
                 Container(

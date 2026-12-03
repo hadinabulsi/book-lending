@@ -104,26 +104,22 @@ class _BooksTabState extends State<BooksTab> {
     );
   }
 
-  Widget _chip(String label, bool sel, VoidCallback onTap) => Material(
-    color: sel ? AppColors.brown : AppColors.surface,
-    shape: StadiumBorder(
-      side: BorderSide(color: sel ? AppColors.brown : AppColors.line),
-    ),
-    child: InkWell(
-      customBorder: const StadiumBorder(),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-        child: dataText(
-          label,
-          style: TextStyle(
-            color: sel ? Colors.white : AppColors.ink,
-            fontWeight: FontWeight.w600,
-            fontSize: 13.5,
-          ),
-        ),
+  Widget _chip(String label, bool sel, VoidCallback onTap) => ChoiceChip(
+    label: dataText(
+      label,
+      style: TextStyle(
+        color: sel ? Colors.white : AppColors.ink,
+        fontWeight: FontWeight.w600,
+        fontSize: 13.5,
       ),
     ),
+    selected: sel,
+    showCheckmark: false,
+    selectedColor: AppColors.brown,
+    backgroundColor: AppColors.surface,
+    side: BorderSide(color: sel ? AppColors.brown : AppColors.line),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+    onSelected: (_) => onTap(),
   );
 
   @override
@@ -283,52 +279,56 @@ class BookTile extends StatelessWidget {
                 const SizedBox(width: 16),
                 Expanded(
                   // At least cover height; grows when a long title or large text needs more room.
+                  // spaceBetween pins the price row to the bottom without measuring intrinsics.
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 128),
-                    child: IntrinsicHeight(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          dataText(
-                            b.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 2),
-                          dataText(
-                            b.author,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              tagChip(b.category),
-                              if (b.archived) tagChip(t('مؤرشف', 'Archived')),
-                            ],
-                          ),
-                          const Spacer(),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  priceText(b.price, t('ل.س', 'SYP')),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.brown,
-                                    fontSize: 16,
-                                  ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            dataText(
+                              b.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            dataText(
+                              b.author,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                tagChip(b.category),
+                                if (b.archived) tagChip(t('مؤرشف', 'Archived')),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                priceText(b.price, t('ل.س', 'SYP')),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.brown,
+                                  fontSize: 16,
                                 ),
                               ),
-                              qtyPill(stock, b.qty),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                            qtyPill(stock, b.qty),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
