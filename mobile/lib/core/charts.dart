@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:book_lending/core/bidi.dart';
 import 'package:book_lending/core/theme.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One slice or bar of a chart.
@@ -10,6 +11,14 @@ class ChartEntry {
   final int value;
   final Color color;
   const ChartEntry(this.label, this.value, this.color);
+  @override
+  bool operator ==(Object other) =>
+      other is ChartEntry &&
+      other.label == label &&
+      other.value == value &&
+      other.color == color;
+  @override
+  int get hashCode => Object.hash(label, value, color);
 }
 
 /// Donut chart drawn with a CustomPainter; the total sits in the middle.
@@ -88,7 +97,7 @@ class DonutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DonutPainter old) => old.entries != entries;
+  bool shouldRepaint(DonutPainter old) => !listEquals(old.entries, entries);
 }
 
 /// Vertical bar chart drawn with a CustomPainter. Values sit above the bars; the full
@@ -159,7 +168,7 @@ class BarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(BarPainter old) => old.entries != entries;
+  bool shouldRepaint(BarPainter old) => !listEquals(old.entries, entries);
 }
 
 /// Legend row: colour dot, label, value and share.

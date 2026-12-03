@@ -134,8 +134,8 @@ class _BooksTabState extends State<BooksTab> {
 
   Widget _body(BuildContext context) {
     final t = store.t;
+    final s = q.toLowerCase();
     final res = store.books.where((b) {
-      final s = q.toLowerCase();
       final m =
           s.isEmpty ||
           b.title.toLowerCase().contains(s) ||
@@ -316,7 +316,7 @@ class BookTile extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${b.price.toStringAsFixed(0)}\u00A0${t('ل.س', 'SYP')}',
+                                  priceText(b.price, t('ل.س', 'SYP')),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.brown,
@@ -583,7 +583,7 @@ class _DetailsPageState extends State<DetailsPage> {
                     context,
                     Icons.payments_outlined,
                     t('السعر', 'Price'),
-                    '${b.price.toStringAsFixed(0)}\u00A0${t('ل.س', 'SYP')}',
+                    priceText(b.price, t('ل.س', 'SYP')),
                     valueColor: AppColors.brown,
                     bold: true,
                   ),

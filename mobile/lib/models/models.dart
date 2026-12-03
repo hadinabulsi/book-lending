@@ -1,5 +1,12 @@
 // Plain data classes parsed from the Fastify API's JSON.
 
+/// Shared leaf helpers: the API's plain date and the price text used in the UI.
+String fmt(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+String priceText(double price, String unit) =>
+    '${price.toStringAsFixed(0)}\u00A0$unit';
+
 class User {
   final int id;
   final String name, phone;

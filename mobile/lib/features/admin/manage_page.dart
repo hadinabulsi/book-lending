@@ -25,7 +25,7 @@ class _ManagePageState extends State<ManagePage> {
 
   Future<void> _load() async {
     try {
-      users = await store.users();
+      users = await store.adminRepo.users();
       error = null;
     } catch (e) {
       error = store.errText(e);

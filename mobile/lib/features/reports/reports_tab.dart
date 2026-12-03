@@ -46,7 +46,7 @@ class _ReportsTabState extends State<ReportsTab> {
     IconData icon,
     List<ChartEntry> entries, {
     required bool donut,
-    required String centerLabel,
+    String? centerLabel,
   }) {
     final total = entries.fold<int>(0, (a, e) => a + e.value);
     return Card(
@@ -83,7 +83,9 @@ class _ReportsTabState extends State<ReportsTab> {
               )
             else ...[
               if (donut)
-                Center(child: DonutChart(entries, centerLabel: centerLabel))
+                Center(
+                  child: DonutChart(entries, centerLabel: centerLabel ?? ''),
+                )
               else
                 BarChart(entries),
               const SizedBox(height: 14),
@@ -197,7 +199,6 @@ class _ReportsTabState extends State<ReportsTab> {
               Icons.category_outlined,
               _topEntries(r.byCategory, t('أخرى', 'Other')),
               donut: false,
-              centerLabel: '',
             ),
             const SizedBox(height: 14),
             _card(

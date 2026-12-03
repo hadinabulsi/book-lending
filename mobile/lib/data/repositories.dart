@@ -102,14 +102,12 @@ class OrderRepository {
     String address,
     String payment,
   ) async {
-    String d(DateTime x) =>
-        '${x.year}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}';
     final r = await api.post('/orders', {
       'address': address,
       'payment': payment,
       'items': [
         for (final i in items)
-          {'bookId': i.book.id, 'returnDate': d(i.returnDate)},
+          {'bookId': i.book.id, 'returnDate': fmt(i.returnDate)},
       ],
     });
     return Order.fromJson(r['order']);

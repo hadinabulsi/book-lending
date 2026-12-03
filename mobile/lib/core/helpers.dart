@@ -105,9 +105,6 @@ Widget loadingState([String? label]) => Center(
 
 final cart = <OrderItem>[];
 
-String fmt(DateTime d) =>
-    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
 /// Local midnight of the server's (UTC) calendar day, [days] from today.
 DateTime serverDay(int days) {
   final u = DateTime.now().toUtc();

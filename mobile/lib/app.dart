@@ -7,13 +7,24 @@ import 'package:material_ui/material_ui.dart';
 final navKey = GlobalKey<NavigatorState>();
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const App({super.key});
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  bool _wasLoggedOut = false;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (_, _) {
-      if (store.loaded && store.current == null) _afterLogout();
+      // Only on the transition to logged-out: a rebuild while already logged
+      // out must not schedule another popUntil.
+      final loggedOut = store.loaded && store.current == null;
+      if (loggedOut && !_wasLoggedOut) _afterLogout();
+      _wasLoggedOut = loggedOut;
       return MaterialApp(
         navigatorKey: navKey,
         scaffoldMessengerKey: messengerKey,

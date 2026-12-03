@@ -338,7 +338,6 @@ class Store extends ChangeNotifier {
     }
   }
 
-  List<Notice> myNotices() => notices;
   int get unseenNotices =>
       notices.where((n) => n.id != null && n.id! > _lastSeenNoticeId).length;
 
@@ -496,8 +495,6 @@ class Store extends ChangeNotifier {
       return errText(e);
     }
   }
-
-  Future<List<User>> users() => adminRepo.users();
 
   Future<String?> sendNotice(String text, {int? userId}) async {
     try {

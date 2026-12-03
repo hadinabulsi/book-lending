@@ -25,7 +25,7 @@ class _NoticesPageState extends State<NoticesPage> {
 
   Widget _body(BuildContext context) {
     final t = store.t;
-    final n = store.myNotices();
+    final n = store.notices;
     return Scaffold(
       appBar: AppBar(title: Text(t('الإشعارات', 'Notifications'))),
       body: n.isEmpty

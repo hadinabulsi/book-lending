@@ -77,12 +77,11 @@ Widget bookCover(Book b, {double w = 56, double radius = 10}) {
   );
 }
 
-Color qtyColor(int qty) =>
-    qty <= 0 ? AppColors.red : (qty <= 1 ? AppColors.amber : AppColors.green);
-
 /// Availability pill: colored dot + label.
 Widget qtyPill(String label, int qty) {
-  final c = qtyColor(qty);
+  final c = qty <= 0
+      ? AppColors.red
+      : (qty <= 1 ? AppColors.amber : AppColors.green);
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(

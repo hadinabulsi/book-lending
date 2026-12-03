@@ -2,6 +2,7 @@ import 'package:book_lending/core/bidi.dart';
 import 'package:book_lending/core/helpers.dart';
 import 'package:book_lending/core/theme.dart';
 import 'package:book_lending/core/ui.dart';
+import 'package:book_lending/models/models.dart';
 import 'package:book_lending/state/store.dart';
 import 'package:material_ui/material_ui.dart';
 

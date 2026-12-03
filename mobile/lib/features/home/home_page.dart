@@ -49,8 +49,10 @@ class _HomePageState extends State<HomePage> {
           'manage': const ManagePage(),
           'cart': const CartPage(),
           if (b != null) 'details': DetailsPage(b),
-        }[p]!;
-        Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+        }[p];
+        if (w != null) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+        }
       });
     }
   }
@@ -100,7 +102,14 @@ class _HomePageState extends State<HomePage> {
         label: t('التقارير', 'Reports'),
       ),
     ];
-    if (tab >= pages.length) tab = 0;
+    // A demo tab (or a role change) can outrange the page list; reset it after
+    // the frame instead of mutating state during build.
+    if (tab >= pages.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && tab != 0) setState(() => tab = 0);
+      });
+    }
+    final idx = tab < pages.length ? tab : 0;
     final nCount = store.unseenNotices;
     return Scaffold(
       appBar: AppBar(
@@ -136,7 +145,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   Text(
-                    '${u.isOwner ? t('مالك المكتبة', 'Library owner') : t('قارئ', 'Reader')}  ·  ${titles[tab]}',
+                    '${u.isOwner ? t('مالك المكتبة', 'Library owner') : t('قارئ', 'Reader')}  ·  ${titles[idx]}',
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.muted,
@@ -183,8 +192,8 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(width: 4),
         ],
       ),
-      body: pages[tab],
-      floatingActionButton: tab == 0 && u.isOwner
+      body: pages[idx],
+      floatingActionButton: idx == 0 && u.isOwner
           ? FloatingActionButton.extended(
               onPressed: () => Navigator.push(
                 context,
@@ -193,7 +202,7 @@ class _HomePageState extends State<HomePage> {
               icon: const Icon(Icons.add),
               label: Text(t('إضافة كتاب', 'Add book')),
             )
-          : (tab == 0
+          : (idx == 0
                 ? FloatingActionButton.extended(
                     onPressed: () => Navigator.push(
                       context,
@@ -208,7 +217,7 @@ class _HomePageState extends State<HomePage> {
                   )
                 : null),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
+        selectedIndex: idx,
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: dests,
       ),
