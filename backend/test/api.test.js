@@ -173,27 +173,53 @@ test('orders: owner cannot change payment on a cancelled or rejected order', asy
   const app = await makeApp();
   const o = await ownerH(app);
   const b = await borrowerH(app);
-  const place = await app.inject({
+  const place = async () => {
+    const r = await app.inject({
+      method: 'POST',
+      url: '/orders',
+      headers: b,
+      payload: { address: 'addr', payment: 'cash', items: [{ bookId: 2, returnDate: daysFromNow(14) }] },
+    });
+    return r.json().order.id;
+  };
+  for (const status of ['cancelled', 'rejected']) {
+    const id = await place();
+    await app.inject({
+      method: 'PATCH',
+      url: `/orders/${id}/status`,
+      headers: o,
+      payload: { status },
+    });
+    const r = await app.inject({
+      method: 'PATCH',
+      url: `/orders/${id}/paid`,
+      headers: o,
+      payload: { paid: true },
+    });
+    assert.equal(r.statusCode, 409, status);
+    assert.equal(r.json().error, 'bad_payment_state');
+  }
+  await app.close();
+});
+
+test('orders: the same book twice in one order is rejected', async () => {
+  const app = await makeApp();
+  const b = await borrowerH(app);
+  const r = await app.inject({
     method: 'POST',
     url: '/orders',
     headers: b,
-    payload: { address: 'addr', payment: 'cash', items: [{ bookId: 2, returnDate: daysFromNow(14) }] },
+    payload: {
+      address: 'addr',
+      payment: 'cash',
+      items: [
+        { bookId: 2, returnDate: daysFromNow(14) },
+        { bookId: 2, returnDate: daysFromNow(20) },
+      ],
+    },
   });
-  const id = place.json().order.id;
-  await app.inject({
-    method: 'PATCH',
-    url: `/orders/${id}/status`,
-    headers: o,
-    payload: { status: 'cancelled' },
-  });
-  const r = await app.inject({
-    method: 'PATCH',
-    url: `/orders/${id}/paid`,
-    headers: o,
-    payload: { paid: true },
-  });
-  assert.equal(r.statusCode, 409);
-  assert.equal(r.json().error, 'bad_payment_state');
+  assert.equal(r.statusCode, 400);
+  assert.equal(r.json().message, 'Duplicate book in order');
   await app.close();
 });
 
@@ -263,6 +289,8 @@ test('orders: ?limit bounds the list and rejects out-of-range values', async () 
   assert.equal(two.statusCode, 200);
   assert.equal(two.json().orders.length, 2);
   assert.equal((await app.inject({ method: 'GET', url: '/orders?limit=500', headers: o })).statusCode, 400);
+  assert.equal((await app.inject({ method: 'GET', url: '/orders?limit=0', headers: o })).statusCode, 400);
+  assert.equal((await app.inject({ method: 'GET', url: '/orders?limit=-1', headers: o })).statusCode, 400);
   await app.close();
 });
 
@@ -312,7 +340,7 @@ test('reports: owner sees low stock, counts by status and category', async () =>
   await app.close();
 });
 
-test('reports: borrowed counts sent orders only, not rejected or cancelled', async () => {
+test('reports: borrowed counts sent, received and returned orders, not rejected or cancelled', async () => {
   const app = await makeApp();
   const o = await ownerH(app);
   const b = await borrowerH(app);
@@ -329,18 +357,26 @@ test('reports: borrowed counts sent orders only, not rejected or cancelled', asy
     app.inject({ method: 'PATCH', url: `/orders/${id}/status`, headers: o, payload: { status } });
   // the seeded order is "sent": one borrowed book
   await step((await place(2)).json().order.id, 'sent');
-  await step((await place(3)).json().order.id, 'rejected');
-  await step((await place(4)).json().order.id, 'cancelled');
+  const recv = (await place(3)).json().order.id;
+  await step(recv, 'sent');
+  await step(recv, 'received');
+  const ret = (await place(4)).json().order.id;
+  await step(ret, 'sent');
+  await step(ret, 'returned');
+  await step((await place(5)).json().order.id, 'rejected');
+  await step((await place(6)).json().order.id, 'cancelled');
   const r = await report();
-  assert.equal(r.orders, 4);
+  assert.equal(r.orders, 6);
   assert.equal(r.byStatus.sent, 2);
+  assert.equal(r.byStatus.received, 1);
+  assert.equal(r.byStatus.returned, 1);
   assert.equal(r.byStatus.rejected, 1);
   assert.equal(r.byStatus.cancelled, 1);
-  // only the two sent orders count: rejected/cancelled would add 2 more
-  assert.equal(r.borrowed, 2);
+  // sent, received and returned each count one book; rejected/cancelled count none
+  assert.equal(r.borrowed, 4);
   assert.equal(
     Object.values(r.byCategory).reduce((a, n) => a + n, 0),
-    2,
+    4,
   );
   await app.close();
 });
@@ -348,7 +384,14 @@ test('reports: borrowed counts sent orders only, not rejected or cancelled', asy
 test('order: return date must be in the future and within 120 days; weak password rejected', async () => {
   const app = await makeApp();
   const b = await borrowerH(app);
-  for (const d of [daysFromNow(-1), daysFromNow(0), daysFromNow(500)]) {
+  // Derive the boundary from the server's LOCAL calendar day, exactly as orders.js validates it,
+  // so the outcome is identical in every timezone. Date.parse on a plain YYYY-MM-DD is UTC, and
+  // adding whole days keeps it a pure calendar date.
+  const now = new Date();
+  const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const day = (offset) => new Date(Date.parse(localToday) + offset * 86400000).toISOString().slice(0, 10);
+  // today, yesterday and well past the 120-day window are all rejected
+  for (const d of [day(-1), day(0), day(500)]) {
     const r = await app.inject({
       method: 'POST',
       url: '/orders',
@@ -357,6 +400,14 @@ test('order: return date must be in the future and within 120 days; weak passwor
     });
     assert.equal(r.statusCode, 400, d);
   }
+  // the first valid calendar day (local tomorrow) is accepted
+  const ok = await app.inject({
+    method: 'POST',
+    url: '/orders',
+    headers: b,
+    payload: { address: 'addr', payment: 'cash', items: [{ bookId: 2, returnDate: day(1) }] },
+  });
+  assert.equal(ok.statusCode, 201);
   const weak = await app.inject({
     method: 'POST',
     url: '/auth/register',
@@ -389,10 +440,15 @@ test('security: headers set, unknown fields rejected, error bodies are JSON with
 });
 
 test('security: an expired token is rejected as unauthorized', async () => {
-  const app = await makeApp({ config: { jwtExpiresIn: '1ms' } });
-  const h = await borrowerH(app);
-  await new Promise((r) => setTimeout(r, 20));
-  const r = await app.inject({ method: 'GET', url: '/auth/me', headers: h });
+  const app = await makeApp();
+  const u = app.repos.users.byPhone('0988111222');
+  // exp fixed in the past via a negative expiresIn, so no wall-clock wait is needed
+  const token = app.jwt.sign({ id: u.id, role: u.role }, { expiresIn: -60 });
+  const r = await app.inject({
+    method: 'GET',
+    url: '/auth/me',
+    headers: { Authorization: `Bearer ${token}` },
+  });
   assert.equal(r.statusCode, 401);
   assert.equal(r.json().error, 'unauthorized');
   await app.close();

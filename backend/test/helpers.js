@@ -6,6 +6,8 @@ import { seedIfEmpty } from '../src/seed.js';
 // Frozen copy of the shipped snapshot on purpose, so `npm run seed` cannot rewrite what the tests assert.
 const FIXTURE = fileURLToPath(new URL('./fixtures/catalog-snapshot.json', import.meta.url));
 
+export const call = (app, method, url, headers, payload) => app.inject({ method, url, headers, payload });
+
 export async function makeApp(overrides = {}) {
   const app = await buildApp({ db: openDb(':memory:'), minGapMs: 0, ...overrides });
   seedIfEmpty(app.repos, FIXTURE);

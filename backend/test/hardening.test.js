@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeApp, ownerH, borrowerH, daysFromNow } from './helpers.js';
+import { makeApp, ownerH, borrowerH, daysFromNow, call } from './helpers.js';
 import { notificationsService } from '../src/services/notifications.js';
 import { mapDoc } from '../src/services/openLibrary.js';
 
-const call = (app, method, url, headers, payload) => app.inject({ method, url, headers, payload });
 const register = async (app, name, phone) => {
   const r = await call(
     app,

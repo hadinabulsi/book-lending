@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { makeApp, ownerH, borrowerH, daysFromNow } from './helpers.js';
+import { makeApp, ownerH, borrowerH, daysFromNow, call } from './helpers.js';
 import { buildApp } from '../src/app.js';
 import { openDb } from '../src/db/index.js';
 
 const PDI = '\u2069';
-const call = (app, method, url, headers, payload) => app.inject({ method, url, headers, payload });
 const qty = async (app, h, id) => (await call(app, 'GET', `/books/${id}`, h)).json().book.quantity;
 const place = async (app, b, bookId) =>
   (

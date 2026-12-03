@@ -14,7 +14,7 @@ test('demo data: every order state, overdue and due-today loans, runs once, stoc
     assert.ok(states.has(s), s);
   }
   const b = await borrowerH(app);
-  const n = (await app.inject({ method: 'GET', url: '/notifications', headers: b })).json();
-  assert.ok(JSON.stringify(n).includes('reminder'));
+  const n = (await app.inject({ method: 'GET', url: '/notifications', headers: b })).json().notifications;
+  assert.ok(n.some((x) => x.kind === 'reminder'));
   await app.close();
 });
