@@ -72,7 +72,7 @@ Font: **Thmanyah Sans** (Regular 400, Medium 500, Bold 700). Set once as `kFontF
 | `statCard` | Big number with icon and label (reports) |
 | `BarChart` / `DonutChart` | Reports charts drawn with `CustomPainter` (`lib/core/charts.dart`): a bar chart for categories (top five plus "Other") and a donut for order status. No chart package |
 | `chartLegend` | Chart legend row: colour dot, label, value and share |
-| `emptyState` | Illustration, bold line, optional muted hint |
+| `emptyState` | Illustration, bold line, optional muted hint (`lib/core/helpers.dart`) |
 | Details header | Contained cover on a soft backdrop |
 | Login header | Logo, title and subtitle on the cream page above a bordered card; no photo header |
 | Sort and filter sheet | Bottom sheet with title, price and availability sort options and an "available only" switch; a dot on the books toolbar button marks a non-default sort or filter |

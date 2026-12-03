@@ -76,27 +76,24 @@ flutter run -d chrome                                      # web, API on the sam
 flutter run --dart-define=API_URL=http://192.168.1.5:3000  # phone: the PC's LAN address
 ```
 
-For a real phone, start the API with `HOST=0.0.0.0 npm start`. Backend settings are described in `backend/.env.example`.
+For a real phone, start the API on all interfaces: `HOST=0.0.0.0 npm start` (bash) or `$env:HOST='0.0.0.0'; npm start` (PowerShell). Backend settings are described in `backend/.env.example`.
 
 ## Testing
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend | `cd backend && npm run check` | ESLint, Prettier check and 62 tests passing |
+| Backend | `cd backend && npm run check` | ESLint, Prettier check and 63 tests passing |
 | Mobile | `cd mobile && flutter analyze && flutter test` | Analyzer clean and 35 tests passing |
 
-Backend tests run against an in-memory SQLite database and a fixture snapshot of Open Library, so they need no network; they cover authentication and role guards, input validation, the order lifecycle and stock, favourites, reports, reminders, security headers and configuration safety. Mobile tests run against a fake HTTP server, with the real app font loaded so text is measured as on a device, and cover every main screen and its key states, plus model parsing, login and session restore, network errors, automatic logout on a 401, bidi direction detection and chart rendering. The full coverage lists are in [`docs/NOTES.md`](docs/NOTES.md).
+Both suites run without network. What each suite covers is listed in [`docs/NOTES.md`](docs/NOTES.md).
 
 ## Limitations
 
-- **Web.** The app runs in a web build (Chrome) at phone width, verified against the live API with `flutter run -d chrome`.
-- **Android.** The debug and release APKs compile, and the app was installed and launched on an API 36 x86_64 emulator, where reader login, catalogue, favourites, orders, notices and Open Library covers all worked against the live API. Untested: local notifications (no permission dialog was observed, and `Notifications.init()` swallows errors), the launcher icon, the splash screen and the release APK at runtime.
-- **iOS.** iOS cannot be built on this machine: there is no `ios/` scaffolding and no macOS or Xcode. Adding it needs `flutter create --platforms=ios .` on a Mac.
-- No dark mode.
-- No push notifications; the app polls the server every 30 seconds and shows local reminders.
-- No HTTPS setup or deployment; a release build refuses any non-https API base URL, so a real deployment must use HTTPS.
-- Categories are derived from Open Library subjects by keyword rules, so a few are approximate; prices and stock are generated.
-- The Android application id `com.booklending.app` is a placeholder, and no release signing key is configured.
+- The web build runs at phone width and the Android app runs on an API 36 x86_64 emulator; there is no iOS build in this environment.
+- No dark mode; the app polls every 30 seconds instead of using push, and there is no HTTPS or deployment setup.
+- Prices and stock are generated, categories are approximate, and the Android application id is a placeholder.
+
+The full list is in [`docs/NOTES.md`](docs/NOTES.md#8-known-gaps-and-limitations).
 
 ---
 
@@ -114,9 +111,9 @@ Backend tests run against an in-memory SQLite database and a fixture snapshot of
 
 **البنية:** تطبيق Flutter يتصل بخادم Fastify عبر REST/JSON، والخادم يخزّن في SQLite. الخادم مقسّم إلى طبقات (مسارات، مخططات تحقق، خدمات، مستودعات، قاعدة بيانات)، وكل طبقة تتخاطب مع التي تليها فقط، فتبقى قواعد العمل قابلة للاختبار دون HTTP ويبقى SQL في مكان واحد. الأمان: تجزئة كلمات السر بـ scrypt، وجلسات JWT تدوم 7 أيام وتنتهي عند تعطيل الحساب أو تغيير كلمة السر، وحفظ رمز الجلسة في تخزين آمن على الهاتف، وتحديد معدل الطلبات، وقائمة CORS مسموحة، ورؤوس أمان، وحد جسم 100 كيلوبايت، ورفض الخادم في الإنتاج للبدء بدون أسراره المطلوبة. التسجيل كمالك يتطلّب دائماً رمز دعوة. قائمة الكتب الـ26 محفوظة كنسخة ثابتة في المستودع، فيستوردها الخادم عند أول تشغيل دون إنترنت. التفاصيل الكاملة في `docs/NOTES.md` ونظام التصميم في `mobile/DESIGN.md`.
 
-**التشغيل:** يلزم Node.js 22.13 أو أحدث وFlutter. شغّل الخادم بـ `npm install` ثم `npm start` داخل `backend`، ثم التطبيق بـ `flutter pub get` و`flutter run` داخل `mobile`. حسابات التجربة: المالك `0999000000` والقارئ `0988111222` وكلمة السر `demo1234`، وتُنشأ في التطوير والاختبار فقط ولا تُغرس في الإنتاج أبداً. لتشغيل الهاتف الحقيقي ابدأ الخادم بـ `HOST=0.0.0.0 npm start`.
+**التشغيل:** يلزم Node.js 22.13 أو أحدث وFlutter. شغّل الخادم بـ `npm install` ثم `npm start` داخل `backend`، ثم التطبيق بـ `flutter pub get` و`flutter run` داخل `mobile`. حسابات التجربة: المالك `0999000000` والقارئ `0988111222` وكلمة السر `demo1234`، وتُنشأ في التطوير والاختبار فقط ولا تُغرس في الإنتاج أبداً. لتشغيل الهاتف الحقيقي ابدأ الخادم على كل الواجهات بـ `HOST=0.0.0.0 npm start` (في bash) أو `$env:HOST='0.0.0.0'; npm start` (في PowerShell).
 
-**الاختبارات:** 62 اختباراً ناجحاً للخادم (مع ESLint وPrettier) و35 اختباراً ناجحاً للتطبيق (تحليل نظيف، تُشغَّل بـ `flutter analyze && flutter test`). تعمل اختبارات الخادم على قاعدة SQLite في الذاكرة ونسخة ثابتة من Open Library فلا تحتاج شبكة، وتغطّي المصادقة وأدوار المستخدمين والتحقق من المدخلات ودورة حياة الطلب والمخزون والبحث والمفضلة والتقارير والتذكيرات ورؤوس الأمان وإعدادات التشغيل؛ وتغطّي اختبارات التطبيق كل شاشة رئيسية وحالاتها الأساسية، مع تحليل النماذج وتسجيل الدخول واستعادة الجلسة وأخطاء الشبكة والخرج التلقائي عند 401 وكشف اتجاه النص ورسم المخططات.
+**الاختبارات:** 63 اختباراً ناجحاً للخادم (مع ESLint وPrettier) و35 اختباراً ناجحاً للتطبيق (تحليل نظيف، تُشغَّل بـ `flutter analyze && flutter test`). تعمل اختبارات الخادم على قاعدة SQLite في الذاكرة ونسخة ثابتة من Open Library فلا تحتاج شبكة، وتغطّي المصادقة وأدوار المستخدمين والتحقق من المدخلات ودورة حياة الطلب والمخزون والبحث والمفضلة والتقارير والتذكيرات ورؤوس الأمان وإعدادات التشغيل؛ وتغطّي اختبارات التطبيق كل شاشة رئيسية وحالاتها الأساسية، مع تحليل النماذج وتسجيل الدخول واستعادة الجلسة وأخطاء الشبكة والخرج التلقائي عند 401 وكشف اتجاه النص ورسم المخططات.
 
 **حدود معروفة:** يعمل التطبيق على نسخة الويب في Chrome عند عرض هاتف، مُتحقَّقاً منها مقابل الـ API الحي. على أندرويد: تُصرَّف نسختا التطوير والإصدار (APK) بنجاح، وثُبّت التطبيق وشُغّل على محاكي API 36 بمعمارية x86_64، حيث عمل تسجيل دخول القارئ والتصنيفات والمفضلة والطلبات والإشعارات وأغلفة Open Library مقابل الـ API الحي. ما زال غير مجرّب: الإشعارات المحلية (لم تُلاحظ أي نافذة إذن، ودالة `Notifications.init()` تتجاهل الأخطاء)، وأيقونة التطبيق، وشاشة البداية، وتشغيل نسخة الإصدار. أمّا iOS فلا يمكن بناؤه على هذا الجهاز (لا هيكل `ios/` ولا macOS أو Xcode)، ويلزم تشغيل `flutter create --platforms=ios .` على جهاز Mac. كذلك لا يوجد وضع داكن، ولا إشعارات دفع (يستطلع التطبيق الخادم كل 30 ثانية)، ولا إعداد HTTPS أو نشر، والتصنيفات مشتقة بقواعد من موضوعات Open Library وقد تكون تقريبية، والأسعار والمخزون مولّدان، ومعرّف تطبيق أندرويد `com.booklending.app` مؤقت وبدون مفتاح توقيع للإصدار.
 

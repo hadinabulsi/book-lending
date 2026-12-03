@@ -138,7 +138,7 @@ Only the session token (in `flutter_secure_storage`) and the language (in `share
 
 ## 5. Quality checks
 
-- **Backend:** `npm run check` runs ESLint, a Prettier check and `npm test` (62 tests). The suite covers auth, session invalidation on password change, role guards, input validation, order flow and stock, favourites, reports, rate limiting, headers, configuration safety, and Open Library mapping, caching, failure and import. `npm run lint:fix` and `npm run format` fix issues.
+- **Backend:** `npm run check` runs ESLint, a Prettier check and `npm test` (63 tests). The suite covers auth, session invalidation on password change, role guards, input validation, order flow and stock, favourites, reports, rate limiting, headers, configuration safety, and Open Library mapping, caching, failure and import. `npm run lint:fix` and `npm run format` fix issues.
 - **Mobile:** `flutter analyze` (flutter_lints plus extra rules, strict raw types) and `flutter test` (35 tests). Code is formatted with `dart format`.
 - **Mobile runtime:** the debug and release APKs compile, and the app runs on an API 36 x86_64 emulator against the live API, where reader login, catalogue, favourites, orders, notices and cover images work.
 - **Android HTTP:** debug builds allow plain HTTP to the development API; release builds keep Android's HTTPS-only default, so a deployed API needs HTTPS. A release build also refuses any non-HTTPS base URL, while a debug build still allows local/LAN HTTP (`mobile/lib/data/api_client.dart`).
@@ -174,10 +174,10 @@ The app interface is Arabic first with an English toggle, but book data is shown
 
 ## 8. Known gaps and limitations
 
-- Local notifications are untested: no permission dialog has been observed, and `Notifications.init()` swallows errors.
-- The launcher icon and splash screen are untested on a device.
-- The release APK has not been run at runtime. No release signing key is configured, so release builds are signed with the debug key.
-- iOS cannot be built in this environment: the project has no `ios/` scaffolding, and there is no macOS or Xcode. Adding iOS requires `flutter create --platforms=ios .` on a Mac.
-- There are no push notifications, no HTTPS setup and no deployment.
+- **Web.** The app runs in a Chrome web build at phone width, verified against the live API with `flutter run -d chrome`.
+- **Android.** The debug and release APKs compile, and the app runs on an API 36 x86_64 emulator against the live API: reader login, catalogue, favourites, orders, notices and Open Library covers all work. Untested on a device: local notifications (no permission dialog has been observed, and `Notifications.init()` swallows errors), the launcher icon, the splash screen and the release APK at runtime.
+- **iOS.** iOS cannot be built in this environment: there is no `ios/` scaffolding and no macOS or Xcode. Adding it needs `flutter create --platforms=ios .` on a Mac.
+- **Notifications and deployment.** There are no push notifications; the app polls every 30 seconds and schedules local return reminders. There is no HTTPS setup or deployment, a release build refuses any non-HTTPS API base URL, and no release signing key is configured (release builds are signed with the debug key).
+- **Data and identity.** Categories are derived approximately from Open Library subjects by keyword rules, and prices and stock are generated. The Android application id `com.booklending.app` is a placeholder.
 - There is no dark mode.
 - Add-book search has not been exercised in a browser (the API behind it is tested).
