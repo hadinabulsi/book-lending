@@ -2,6 +2,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { isolateOldNotice } from '../lib/bidi.js';
+import { ORDER_STATUSES } from '../lib/statuses.js';
+
+// Statuses allowed by the pre-migration CHECK (before returned/cancelled/rejected existed).
+const LEGACY_STATUS_SQL = "('preparing','sent','received')";
+const STATUS_SQL = `(${ORDER_STATUSES.map((s) => `'${s}'`).join(',')})`;
 
 const SCHEMA = `
 PRAGMA foreign_keys = ON;
@@ -41,7 +46,7 @@ CREATE TABLE IF NOT EXISTS orders (
   user_id INTEGER NOT NULL REFERENCES users(id),
   address TEXT NOT NULL,
   payment TEXT NOT NULL CHECK (payment IN ('cash','transfer')),
-  status TEXT NOT NULL DEFAULT 'preparing' CHECK (status IN ('preparing','sent','received','returned','cancelled','rejected')),
+  status TEXT NOT NULL DEFAULT 'preparing' CHECK (status IN ${STATUS_SQL}),
   paid INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -105,10 +110,7 @@ function migrate(db) {
     // SQLite cannot change a CHECK constraint: rebuild the table and copy the rows.
     const wider = ordersSql
       .replace('CREATE TABLE orders', 'CREATE TABLE orders_new')
-      .replace(
-        "('preparing','sent','received')",
-        "('preparing','sent','received','returned','cancelled','rejected')",
-      );
+      .replace(LEGACY_STATUS_SQL, STATUS_SQL);
     db.exec('PRAGMA foreign_keys = OFF');
     try {
       db.exec(`BEGIN; ${wider}; INSERT INTO orders_new SELECT * FROM orders; DROP TABLE orders;

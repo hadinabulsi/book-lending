@@ -1,4 +1,6 @@
 // JSON Schemas used by Fastify for request validation (Ajv under the hood).
+import { ORDER_STATUSES } from '../lib/statuses.js';
+
 const phone = { type: 'string', pattern: '^09\\d{8}$' };
 const id = { type: 'integer', minimum: 1 };
 export const idParams = { type: 'object', required: ['id'], properties: { id } };
@@ -84,7 +86,7 @@ export const statusBody = {
   required: ['status'],
   additionalProperties: false,
   properties: {
-    status: { type: 'string', enum: ['preparing', 'sent', 'received', 'returned', 'cancelled', 'rejected'] },
+    status: { type: 'string', enum: ORDER_STATUSES },
   },
 };
 export const paidBody = {
